@@ -10,7 +10,7 @@
 # and exits non-zero, and the required message text is present verbatim.
 #
 # Note: CBQN's •file resolves relative paths against this script's directory, so
-# callers must pass an absolute path (the test harness does).
+# Run resolves the path against •wdpath, the directory the caller is in, first.
 
 # ----- character / config constants ------------------------------------------
 lf ← @+10
@@ -281,8 +281,9 @@ Run ← {
   a←𝕩
   { ((≠a)<2) ? !usage ; @ }
   cmd←0⊑a ⋄ path←1⊑a
-  { (•file.Exists path) ? @ ; !("File not found: "∾path) }
-  lines←ReadLines path
+  file←•wdpath •file.At path
+  { (•file.Exists file) ? @ ; !("File not found: "∾path) }
+  lines←ReadLines file
   { (cmd≡"parse") ? DoParse lines ;
     { (cmd≡"validate") ? DoValidate lines ;
       { (cmd≡"convert") ? DoConvert ⟨lines,FmtOf a⟩ ;

@@ -13,7 +13,7 @@ This directory contains KDG files.
 ## Usage
 
 ```bash
-python ../implementations/kdg.py parse contacts.kdg
+python3 ../implementations/kdg.py parse contacts.kdg
 ```
 
 ## Notes

@@ -85,7 +85,8 @@ def available_impls():
 
 
 def run(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True)
+    # Every path is relative to the repository root, as the README writes them.
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
 
 
 def check_valid(vector_path, impls):
@@ -97,14 +98,14 @@ def check_valid(vector_path, impls):
     results = []
 
     for name, cmd in impls:
-        proc = run(cmd + ["parse", str(vector_path)])
+        proc = run(cmd + ["parse", str(vector_path.relative_to(ROOT))])
         if proc.returncode != 0:
             results.append((name + " parse " + vector_path.name + ": exit " + str(proc.returncode) + ": " + proc.stderr.strip(), False))
             continue
         try:
             actual = json.loads(proc.stdout)
         except json.JSONDecodeError as exc:
-            results.append((name + " parse " + vector_path.name + ": invalid JSON output: " + str(exc), False))
+            results.append((name + " parse " + vector_path.name + ": invalid JSON output: " + str(exc) + ": " + repr(proc.stdout[:200]), False))
             continue
         if actual != expected:
             results.append((name + " parse " + vector_path.name + ": output mismatch", False))
@@ -120,7 +121,7 @@ def check_invalid(vector_path, impls):
     results = []
 
     for name, cmd in impls:
-        proc = run(cmd + ["validate", str(vector_path)])
+        proc = run(cmd + ["validate", str(vector_path.relative_to(ROOT))])
         if proc.returncode == 0:
             results.append((name + " validate " + vector_path.name + ": expected failure but passed", False))
             continue
@@ -136,7 +137,7 @@ def check_invalid(vector_path, impls):
 def check_example(path, impls):
     results = []
     for name, cmd in impls:
-        proc = run(cmd + ["validate", str(path)])
+        proc = run(cmd + ["validate", str(path.relative_to(ROOT))])
         if proc.returncode != 0:
             results.append((name + " validate " + path.name + ": exit " + str(proc.returncode) + ": " + proc.stderr.strip(), False))
         else:
@@ -153,21 +154,21 @@ def check_convert(vector_path, impls):
     results = []
 
     for name, cmd in impls:
-        proc = run(cmd + ["convert", str(vector_path), "json"])
+        proc = run(cmd + ["convert", str(vector_path.relative_to(ROOT)), "json"])
         if proc.returncode != 0:
             results.append((name + " convert-json " + vector_path.name + ": exit " + str(proc.returncode) + ": " + proc.stderr.strip(), False))
             continue
         try:
             actual = json.loads(proc.stdout)
         except json.JSONDecodeError as exc:
-            results.append((name + " convert-json " + vector_path.name + ": invalid JSON: " + str(exc), False))
+            results.append((name + " convert-json " + vector_path.name + ": invalid JSON: " + str(exc) + ": " + repr(proc.stdout[:200]), False))
             continue
         if actual != expected:
             results.append((name + " convert-json " + vector_path.name + ": output mismatch", False))
         else:
             results.append((name + " convert-json " + vector_path.name + ": ok", True))
 
-        proc_csv = run(cmd + ["convert", str(vector_path), "csv"])
+        proc_csv = run(cmd + ["convert", str(vector_path.relative_to(ROOT)), "csv"])
         if proc_csv.returncode != 0:
             results.append((name + " convert-csv " + vector_path.name + ": exit " + str(proc_csv.returncode) + ": " + proc_csv.stderr.strip(), False))
         else:

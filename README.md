@@ -42,7 +42,7 @@ This is either elegant or unnecessary, depending on who you ask.
 ## Quick Start
 
 ```bash
-python implementations/kdg.py parse file.kdg
+python3 implementations/kdg.py parse file.kdg
 node implementations/kdg.js validate file.kdg
 go run implementations/kdg.go parse file.kdg
 ```
@@ -116,13 +116,13 @@ Whether that point needed occupying is left as an exercise for the reader.
 
 ```bash
 # Parse to JSON
-python implementations/kdg.py parse file.kdg
+python3 implementations/kdg.py parse file.kdg
 
 # Validate syntax
-python implementations/kdg.py validate file.kdg
+python3 implementations/kdg.py validate file.kdg
 
 # Convert formats
-python implementations/kdg.py convert file.kdg csv
+python3 implementations/kdg.py convert file.kdg csv
 ```
 
 Every implementation accepts identical arguments. See [SPEC.md](./SPEC.md#appendix-a-reference-implementations) for the full invocation list.

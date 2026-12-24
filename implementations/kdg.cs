@@ -8,6 +8,10 @@
 //
 // This implementation has no dependencies beyond the .NET standard library.
 // This was considered important.
+//
+// A file-based app publishes as native AOT unless told otherwise, and the first
+// run then restores a compiler from NuGet and prints its warnings on stdout.
+#:property PublishAot=false
 using System;
 using System.Collections.Generic;
 using System.Globalization;
